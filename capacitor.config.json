@@ -1,0 +1,6 @@
+{
+  "appId": "ec.edu.polilink.app",
+  "appName": "PoliLink",
+  "webDir": "dist",
+  "android": { "adjustMarginsForEdgeToEdge": "auto", "allowMixedContent": false }
+}

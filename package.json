@@ -7,7 +7,9 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "android:sync": "npm run build -- --mode android && cap sync android",
+    "android:build": "npm run android:sync && cd android && ./gradlew assembleDebug"
   },
   "repository": {
     "type": "git",
@@ -15,12 +17,19 @@
   },
   "type": "module",
   "dependencies": {
+    "@capacitor/android": "^7.6.11",
+    "@capacitor/app": "^7.1.2",
+    "@capacitor/core": "^7.6.11",
+    "@capacitor/haptics": "^7.0.5",
+    "@dicebear/avataaars": "^9.4.3",
+    "@dicebear/core": "^9.4.3",
     "@fontsource/poppins": "^6.0.0",
     "@supabase/supabase-js": "^2.121.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@capacitor/cli": "^7.6.11",
     "@electric-sql/pglite": "^0.6.4",
     "@playwright/test": "^1.66.1",
     "@tailwindcss/vite": "^4.3.5",
@@ -31,7 +40,8 @@
     "prettier": "^3.10.3",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.1.2",
-    "vite": "^8.4.6"
+    "vite": "^8.4.6",
+    "vite-plugin-pwa": "^2.0.0"
   },
   "private": true
 }
