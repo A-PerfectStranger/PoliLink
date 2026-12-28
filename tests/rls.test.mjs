@@ -14,9 +14,9 @@ test("EPN, privacidad de votos, bloqueo y acceso a chats", async (t) => {
   const denied = (sql) => assert.rejects(db.exec(sql), { code: "42501" });
   const rows = async (sql) => (await db.query(sql)).rows.length;
   const profile = (id) =>
-    "insert into profiles values ('" +
+    "insert into profiles(id,name,career,semester,bio,subjects,interests,slots,photo) values ('" +
     id +
-    "','Ana','Software',4,'','{}','{}','Tardes','')";
+    "','Ana','Software',4,'','{}','{}','{Mar-Tarde}','')";
   await db.exec(`create role anon; create role authenticated; create schema auth;
  create table auth.users(id uuid primary key,email text,email_confirmed_at timestamptz);
  grant usage on schema auth to authenticated;
@@ -24,7 +24,7 @@ test("EPN, privacidad de votos, bloqueo y acceso a chats", async (t) => {
  insert into auth.users values ('${a}','a@epn.edu.ec',now()),('${b}','b@epn.edu.ec',now()),
  ('${c}','c@epn.edu.ec',now()),('${d}','d@example.net',now()),('${e}','e@epn.edu.ec',null);`);
   await db.exec(
-    await readFile("supabase/migrations/202609140001_polilink.sql", "utf8"),
+    await readFile("supabase/migrations/20261228124708_polilink.sql", "utf8"),
   );
   await db.exec("set role anon");
   await denied("select * from profiles");
@@ -66,6 +66,18 @@ test("EPN, privacidad de votos, bloqueo y acceso a chats", async (t) => {
   await denied("select * from reports");
   await as(b);
   assert.equal(await rows("select * from my_matches()"), 0);
-  assert.equal(await rows("select * from profiles"), 2);
+  assert.equal(await rows("select * from directory()"), 2);
   await denied(direct);
+  const closed = '00000000-0000-4000-b000-000000000007'
+  await db.exec(`insert into groups(id,title,category,description,approval,capacity) values ('${closed}','Club privado','Estudio','Hola',true,2)`)
+  await as(c)
+  await denied(`insert into members(group_id) values ('${closed}')`)
+  await db.exec(`insert into requests(group_id) values ('${closed}')`)
+  await as(b)
+  await db.exec(`insert into members(group_id,user_id) values ('${closed}','${c}')`)
+  assert.equal(await rows('select * from requests'),0)
+  assert.equal(await rows('select * from profiles'),1)
+  await db.exec("update profiles set show_career=false,show_schedule=false")
+  await as(c)
+  assert.equal(await rows(`select * from directory() p where p->>'id'='${b}' and p->>'career' is null and p->>'slots'='[]'`),1)
 });
