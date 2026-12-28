@@ -1,6 +1,27 @@
 # PoliLink
 
-Aplicación web móvil para la comunidad de la Escuela Politécnica Nacional. Usa React, TypeScript, Vite, Tailwind CSS y Supabase. La interfaz parte de la exportación de Figma Make y conserva la navegación móvil de cinco pestañas.
+Aplicación instalable para la Escuela Politécnica Nacional. La PWA y la app Android comparten React, TypeScript, Vite y Tailwind. En Android, Capacitor empaqueta la interfaz en una WebView local con navegación atrás y respuesta háptica. El modo institucional usa Supabase.
+
+[Abrir PoliLink](https://a-perfectstranger.github.io/PoliLink/) · [Entrar directamente en la demo](https://a-perfectstranger.github.io/PoliLink/?demo=1&quick=1) · [Compilaciones Android](https://github.com/A-PerfectStranger/PoliLink/actions/workflows/polilink.yml)
+
+## Recorrido de demostración
+
+La demo genera localmente 180 perfiles, 24 grupos y 17 conversaciones de partida. La información es sintética. No crea cuentas ni inserta registros en la comunidad EPN. Las respuestas y aprobaciones automáticas están limitadas a este modo.
+
+1. En **Descubrir**, conecta con Daniela y envíale un saludo. Cambia a Estudio y filtra por materia o carrera.
+2. En **Grupos**, busca **Club de integrales**. Puedes aceptar o rechazar tres solicitudes como organizador.
+3. Solicita entrar a **Ruta al Pichincha**. Tras unos segundos, se habilitan la agenda y el chat grupal.
+4. Abre **Agenda** para ver los planes. En **Perfil** puedes restablecer la demo. La primera carga de la PWA requiere conexión para almacenar la interfaz. La demo sigue funcionando sin red.
+
+Los avatares usan [Avataaars de Pablo Stanley](https://avataaars.com/) mediante [DiceBear](https://www.dicebear.com/).
+
+## Distribución
+
+Cada push a `main` ejecuta [GitHub Actions](.github/workflows/polilink.yml). La web pasa por las pruebas de base de datos y navegador antes del despliegue bajo `/PoliLink/`. Pages necesita **Settings → Pages → Source → GitHub Actions**. El APK de prueba se descarga desde **Actions → PoliLink → ejecución → Artifacts → PoliLink-debug**. Una compilación de depuración puede tener una firma diferente en cada ejecución. Para actualizaciones públicas se requiere firma de lanzamiento estable.
+
+Sin las variables públicas de Supabase, los artefactos ofrecen únicamente la demo. Para habilitar el acceso real en compilaciones futuras, define ambas variables descritas abajo en **Settings → Secrets and variables → Actions → Variables**. En Pages autoriza la redirección con la ruta completa, incluida `/PoliLink/`. Para Android usa la plantilla con código de un solo uso y escríbelo dentro de la app, ya que los enlaces de correo pueden abrirse en el navegador externo.
+
+Para compilar localmente Android usa JDK 21, SDK 35, Build Tools 34 y la variable `ANDROID_HOME`. Ejecuta `npm ci` y `npm run android:build` en macOS o Linux. El resultado está en `android/app/build/outputs/apk/debug/app-debug.apk`. También puedes ejecutar `npm run android:sync` y abrir el proyecto con `npx cap open android`.
 
 ## Ejecutar
 

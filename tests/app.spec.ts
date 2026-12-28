@@ -62,7 +62,7 @@ test("Filtros, modo estudio, privacidad y edición en pantalla pequeña", async 
   await click("Estudio");
   await click("Filtros");
   await click("Matemática");
-  await page.getByRole("button", { name: /Ver 1 perfil/ }).click();
+  await page.getByRole("button", { name: /Ver [0-9]+ perfil/ }).click();
   await expect(page.getByText("Valentina Andrade")).toBeVisible();
   await click("Ver perfil");
   await expect(page.getByText("Horarios compatibles")).toBeAttached();
@@ -91,4 +91,30 @@ test("El acceso real no ofrece datos de prueba", async ({ page }) => {
   await expect(
     page.getByRole("button", { name: "Enviar código" }),
   ).toBeDisabled();
+});
+test("Demo directa, solicitudes y navegación de Android", async ({ page }) => {
+  await page.goto("/?demo=1&quick=1");
+  await expect(page.getByText("Daniela Guamán")).toBeVisible();
+  const click = (name: string) =>
+    page.getByRole("button", { name, exact: true }).click();
+  await click("Grupos");
+  await expect(page.getByText("24 grupos")).toBeVisible();
+  await page.getByText("Club de integrales").click();
+  await page
+    .getByRole("button", { name: "Aceptar", exact: true })
+    .first()
+    .click();
+  await expect(
+    page.getByRole("button", { name: "Aceptar", exact: true }),
+  ).toHaveCount(2);
+  await page.goBack();
+  await expect(page.getByText("2 solicitudes")).toBeVisible();
+  await page.getByText("Ruta al Pichincha").click();
+  await click("Solicitar unirme");
+  await expect(page.getByText("Solicitud pendiente")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Chat grupal" })).toBeVisible({
+    timeout: 10000,
+  });
+  await click("Chat grupal");
+  await expect(page.getByText(/Aceptamos tu solicitud/)).toBeVisible();
 });

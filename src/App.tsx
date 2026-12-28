@@ -1,3 +1,6 @@
+import { Campus } from "./Campus";
+import { community, portrait } from "./community";
+import { home, preview, useBack, tap, native } from "./native";
 import {
   db,
   demo,
@@ -178,6 +181,7 @@ export type Group = {
   owned?: boolean;
   date?: string;
   pending?: boolean;
+  requestedAt?: number;
   requests?: { id: string; name: string }[];
   title: string;
   cat: string;
@@ -232,7 +236,7 @@ const INIT_GROUPS: Group[] = [
     cat: "Deportes",
     place: "Cancha sintética EPN",
     campus: true,
-    day: 5,
+    day: DAYS.indexOf("Sáb"),
     time: "09:00",
     cap: 14,
     members: [
@@ -396,12 +400,14 @@ function Avatar({
   size?: number;
   ring?: boolean;
 }) {
+  if (demo && !photo) photo = portrait(name);
   if (photo)
     return (
       <img
         className="rounded-full object-cover shrink-0 ring-2 ring-white"
         src={photo}
-        alt={name}
+        draggable={false}
+        alt=""
         style={{ width: size, height: size }}
       />
     );
@@ -602,58 +608,6 @@ function Logo({ size = 72 }: { size?: number }) {
     </div>
   );
 }
-function CampusArt() {
-  return (
-    <svg viewBox="0 0 320 150" className="w-full">
-      <path
-        d="M0 120 60 60l40 35 50-55 60 50 40-30 70 60v30H0Z"
-        fill="#0B2A5B"
-        opacity=".12"
-      />
-      <rect x="60" y="78" width="70" height="52" rx="6" fill="#0B2A5B" />
-      <rect x="140" y="58" width="60" height="72" rx="6" fill="#163E7E" />
-      <rect x="208" y="88" width="56" height="42" rx="6" fill="#0B2A5B" />
-      {[0, 1, 2].map((r) =>
-        [0, 1, 2].map((c) => (
-          <rect
-            key={`${r}${c}`}
-            x={70 + c * 20}
-            y={88 + r * 13}
-            width="10"
-            height="7"
-            rx="2"
-            fill="#FFC857"
-          />
-        )),
-      )}
-      {[0, 1, 2, 3].map((r) => (
-        <rect
-          key={r}
-          x="160"
-          y={68 + r * 14}
-          width="20"
-          height="7"
-          rx="2"
-          fill="#fff"
-          opacity=".7"
-        />
-      ))}
-      <circle cx="270" cy="34" r="16" fill="#FFC857" />
-      <rect
-        x="0"
-        y="128"
-        width="320"
-        height="22"
-        fill="#E4572E"
-        opacity=".15"
-      />
-      <circle cx="40" cy="118" r="12" fill="#0E9F6E" />
-      <circle cx="290" cy="116" r="14" fill="#0E9F6E" />
-    </svg>
-  );
-}
-
-/* ---------- App ---------- */
 type Screen = "splash" | "email" | "code" | "verified" | "onb" | "app";
 type Tab = "discover" | "groups" | "agenda" | "chats" | "profile";
 
@@ -678,19 +632,27 @@ const initialMe = {
 const initialPrivacy = { horario: true, carrera: true, visible: true };
 export type Profile = typeof initialMe;
 export type Privacy = typeof initialPrivacy;
-const initialFeed: Feed = {
-  people: demo ? PEOPLE : [],
-  groups: demo ? INIT_GROUPS : [],
-  convs: [],
-  blocked: [],
-  passed: [],
-};
+const initialFeed: Feed = demo
+  ? community(PEOPLE, INIT_GROUPS, CAREERS, SUBJECTS, INTERESTS, COLORS)
+  : { people: [], groups: [], convs: [], blocked: [], passed: [] };
+const quick = demo && new URLSearchParams(location.search).get("quick") === "1";
+const demoKey = "polilink-demo-v2";
 const cached = demo
-  ? JSON.parse(localStorage.getItem("polilink-demo") ?? "null")
+  ? JSON.parse(localStorage.getItem(demoKey) ?? "null")
   : null;
-
+const demoName = "Andrea Morales";
+function demoFeed(name: string): Feed {
+  return {
+    ...initialFeed,
+    groups: initialFeed.groups.map((g) =>
+      g.joined ? { ...g, members: [...g.members, name] } : g,
+    ),
+  };
+}
 export default function App() {
-  const [screen, setScreen] = useState<Screen>(cached ? "app" : "splash");
+  const [screen, setScreen] = useState<Screen>(
+    cached || quick ? "app" : "splash",
+  );
   const [uid, setUid] = useState("");
   const [email, setEmail] = useState("");
   const [dark, setDark] = useState(localStorage.getItem("dark") === "true");
@@ -710,13 +672,28 @@ export default function App() {
     () => localStorage.setItem("polilink-notif", JSON.stringify(notif)),
     [notif],
   );
-  const [offline, setOffline] = useState(!navigator.onLine);
+  const [offline, setOffline] = useState(!demo && !navigator.onLine);
   const [tab, setTab] = useState<Tab>("discover");
-  const [me, setMe] = useState<Profile>(cached?.me ?? initialMe);
+  useBack(screen === "app" && tab !== "discover", 1, () => setTab("discover"));
+  useBack(screen === "email" || screen === "code", 1, () =>
+    setScreen(screen === "code" ? "email" : "splash"),
+  );
+  const [me, setMe] = useState<Profile>(
+    cached?.me ??
+      (quick
+        ? {
+            ...initialMe,
+            name: demoName,
+            bio: "Estudio Sistemas y quiero conocer gente para hacer proyectos, jugar fútbol y salir a caminar.",
+          }
+        : initialMe),
+  );
   const [privacy, setPrivacy] = useState<Privacy>(
     cached?.privacy ?? initialPrivacy,
   );
-  const [feed, setFeed] = useState<Feed>(cached?.feed ?? initialFeed);
+  const [feed, setFeed] = useState<Feed>(
+    cached?.feed ?? (quick ? demoFeed(demoName) : initialFeed),
+  );
   const { groups, blocked, convs } = feed;
   const [toast, setToast] = useState("");
   const notified = useRef(new Set<string>());
@@ -768,7 +745,7 @@ export default function App() {
     }
   }
   useEffect(() => {
-    const update = () => setOffline(!navigator.onLine);
+    const update = () => setOffline(!demo && !navigator.onLine);
     window.addEventListener("online", update);
     window.addEventListener("offline", update);
     const auth = db?.auth.onAuthStateChange((event, session) => {
@@ -812,10 +789,7 @@ export default function App() {
   }, [dark]);
   useEffect(() => {
     if (demo && screen === "app")
-      localStorage.setItem(
-        "polilink-demo",
-        JSON.stringify({ me, privacy, feed }),
-      );
+      localStorage.setItem(demoKey, JSON.stringify({ me, privacy, feed }));
   }, [me, privacy, feed, screen]);
   async function refresh() {
     if (!db || !uid) return;
@@ -857,7 +831,7 @@ export default function App() {
             x !== g
               ? x
               : g.approval
-                ? { ...g, pending: true }
+                ? { ...g, pending: true, requestedAt: Date.now() }
                 : { ...g, joined: true, members: [...g.members, me.name] },
           ),
           convs: g.approval ? convs : [groupChat(g), ...convs],
@@ -868,24 +842,75 @@ export default function App() {
           : "¡Te uniste! Ya está en tu Agenda",
       );
     });
+  // Aceptación simulada persistente. Las solicitudes de Supabase siempre requieren al organizador.
+  useEffect(() => {
+    if (!demo || screen !== "app") return;
+    const next = groups
+      .filter((g) => g.pending && g.requestedAt)
+      .sort((a, b) => a.requestedAt! - b.requestedAt!)[0];
+    if (!next) return;
+    const t = window.setTimeout(
+      () => {
+        const accepted = next.members.length < next.cap;
+        setFeed((f) => ({
+          ...f,
+          groups: f.groups.map((g) =>
+            g.id === next.id
+              ? {
+                  ...g,
+                  joined: accepted,
+                  pending: false,
+                  requestedAt: undefined,
+                  members: accepted ? [...g.members, me.name] : g.members,
+                }
+              : g,
+          ),
+          convs: accepted
+            ? [
+                {
+                  ...groupChat(next),
+                  unread: 1,
+                  msgs: [
+                    {
+                      me: false,
+                      who: next.members[0],
+                      text:
+                        "Aceptamos tu solicitud. ¡Nos vemos en " +
+                        next.place +
+                        "!",
+                    },
+                  ],
+                },
+                ...f.convs,
+              ]
+            : f.convs,
+        }));
+        flash(
+          accepted
+            ? "Solicitud aceptada · " + next.title
+            : "Se llenó el grupo.",
+        );
+      },
+      Math.max(0, next.requestedAt! + 6000 - Date.now()),
+    );
+    return () => clearTimeout(t);
+  }, [groups, me.name, screen]);
   const createGroup = (g: Group, done: () => void) =>
     run(async () => {
       if (db) {
         await result(
-          db
-            .from("groups")
-            .insert({
-              id: g.id,
-              title: g.title,
-              description: g.desc,
-              category: g.cat,
-              place: g.place,
-              campus: g.campus,
-              event_date: dates[g.day],
-              event_time: g.time,
-              capacity: g.cap,
-              approval: g.approval,
-            }),
+          db.from("groups").insert({
+            id: g.id,
+            title: g.title,
+            description: g.desc,
+            category: g.cat,
+            place: g.place,
+            campus: g.campus,
+            event_date: dates[g.day],
+            event_time: g.time,
+            capacity: g.cap,
+            approval: g.approval,
+          }),
         );
         await refresh();
       } else
@@ -924,7 +949,23 @@ export default function App() {
     });
   const decide = (g: Group, id: string, approve: boolean) =>
     run(async () => {
-      if (!db) return;
+      if (!db) {
+        const r = g.requests?.find((r) => r.id === id);
+        if (!r || (approve && g.members.length >= g.cap)) return;
+        change({
+          groups: groups.map((x) =>
+            x !== g
+              ? x
+              : {
+                  ...g,
+                  requests: g.requests?.filter((u) => u.id !== id),
+                  members: approve ? [...g.members, r.name] : g.members,
+                },
+          ),
+        });
+        flash(approve ? r.name + " se unió al grupo" : "Solicitud rechazada");
+        return;
+      }
       await result(
         approve
           ? db.from("members").insert({ group_id: g.id, user_id: id })
@@ -990,26 +1031,98 @@ export default function App() {
     run(async () => {
       if (db) {
         await result(
-          db
-            .from("messages")
-            .insert({
-              ...(c.group
-                ? { group_id: c.id.slice(1) }
-                : { recipient: c.id.slice(1) }),
-              body: text,
-            }),
+          db.from("messages").insert({
+            ...(c.group
+              ? { group_id: c.id.slice(1) }
+              : { recipient: c.id.slice(1) }),
+            body: text,
+          }),
         );
         await refresh();
       } else
         setConvs((cs) =>
           cs.map((x) =>
-            x.id === c.id ? { ...x, msgs: [...x.msgs, { me: true, text }] } : x,
+            x.id === c.id
+              ? {
+                  ...x,
+                  msgs: [
+                    ...x.msgs,
+                    { me: true, text, id: crypto.randomUUID() },
+                  ],
+                }
+              : x,
           ),
         );
     });
+  // El simulador completa cada hilo una sola vez, incluso después de recargar.
+  useEffect(() => {
+    if (!demo || screen !== "app") return;
+    const pending = convs.filter(
+      (c) =>
+        c.msgs.at(-1)?.me &&
+        c.msgs.at(-1)?.id &&
+        !blocked.some((b) => "p" + b.target === c.id),
+    );
+    if (!pending.length) return;
+    const t = window.setTimeout(
+      () =>
+        setConvs((cs) =>
+          cs.map((c) => {
+            if (!pending.includes(c)) return c;
+            const g = groups.find((g) => "g" + g.id === c.id);
+            const p = feed.people.find((p) => "p" + p.id === c.id);
+            if (g && g.members.length < 2)
+              return {
+                ...c,
+                msgs: c.msgs.map((m, i) =>
+                  i === c.msgs.length - 1 ? { ...m, id: undefined } : m,
+                ),
+              };
+            const text = g
+              ? "Nos vemos en " + g.place + " a las " + g.time + "."
+              : /hola|buenas/i.test(c.msgs.at(-1)!.text)
+                ? "¡Hola! ¿Tienes tiempo después de clases para repasar " +
+                  (p?.subjects[0] ?? "Cálculo") +
+                  "?"
+                : [
+                    "Me viene bien. ¿En la biblioteca?",
+                    "¡Genial! Voy a llevar mis apuntes.",
+                    "Perfecto, te escribo cuando llegue al campus.",
+                  ][c.msgs.length % 3];
+            return {
+              ...c,
+              unread: 1,
+              msgs: [
+                ...c.msgs,
+                {
+                  me: false,
+                  text,
+                  who: g?.members[0],
+                  id: crypto.randomUUID(),
+                },
+              ],
+            };
+          }),
+        ),
+      1800,
+    );
+    return () => clearTimeout(t);
+  }, [convs, blocked, groups, screen, feed.people]);
   const updateProfile = (m: Profile, p: Privacy, done?: () => void) =>
     run(async () => {
       await storeProfile(uid, m, p);
+      if (demo && screen === "onb") setFeed(demoFeed(m.name));
+      else if (demo && me.name !== m.name)
+        change({
+          groups: groups.map((g) =>
+            g.joined
+              ? {
+                  ...g,
+                  members: g.members.map((x) => (x === me.name ? m.name : x)),
+                }
+              : g,
+          ),
+        });
       setMe(m);
       setPrivacy(p);
       done?.();
@@ -1017,8 +1130,8 @@ export default function App() {
   const logout = async () => {
     if (db) await db.auth.signOut();
     else {
-      localStorage.removeItem("polilink-demo");
-      location.assign("/");
+      localStorage.removeItem(demoKey);
+      location.assign(home);
     }
   };
   const requestCode = (address: string) =>
@@ -1026,11 +1139,11 @@ export default function App() {
       if (db) {
         const { error } = await db.auth.signInWithOtp({
           email: address,
-          options: { emailRedirectTo: location.origin + "/" },
+          options: { emailRedirectTo: new URL(home, location.origin).href },
         });
         if (error) throw error;
       } else if (!demo) {
-        location.assign("/?demo=1");
+        location.assign(home + "?demo=1");
         return;
       }
       setEmail(address);
@@ -1079,7 +1192,7 @@ export default function App() {
   };
   return (
     <div
-      className={`stage grid min-h-dvh place-items-center ${dark ? "dark" : ""}`}
+      className={`stage view-${screen} grid min-h-dvh place-items-center ${dark ? "dark" : ""}`}
     >
       <div className="shell relative mx-auto h-dvh w-full max-w-[440px] overflow-hidden bg-[#F6F8FC] dark:bg-slate-950 font-sans">
         {/* Zona segura iPhone Pro Max (440x956): Dynamic Island arriba, indicador de inicio abajo */}
@@ -1088,7 +1201,7 @@ export default function App() {
             <Splash
               go={() =>
                 !demo && !configured
-                  ? location.assign("/?demo=1")
+                  ? location.assign(home + "?demo=1")
                   : setScreen("email")
               }
             />
@@ -1119,14 +1232,17 @@ export default function App() {
             />
           )}
           {screen === "app" && (
-            <div className="flex h-full flex-col">
+            <div className="app-frame flex h-full flex-col">
               {offline && (
                 <div className="flex items-center gap-2 bg-coral px-4 py-2 text-xs font-medium text-white">
                   <I n="wifi" s={16} /> Sin conexión. Mostrando contenido
                   guardado.
                 </div>
               )}
-              <div className="relative flex-1 overflow-hidden">
+              <div
+                className="app-body relative flex-1 overflow-hidden"
+                key={tab}
+              >
                 {tab === "discover" && <Discover {...ctx} />}
                 {tab === "groups" && <Groups {...ctx} />}
                 {tab === "agenda" && <Agenda {...ctx} />}
@@ -1144,6 +1260,10 @@ export default function App() {
                 )}
               </div>
               <nav className="flex h-[calc(68px+env(safe-area-inset-bottom))] items-start justify-around border-t border-slate-200 bg-white px-1 pt-2 dark:border-slate-800 dark:bg-slate-900">
+                <div className="nav-logo">
+                  <Logo size={38} />
+                  PoliLink
+                </div>
                 {(
                   [
                     ["discover", "compass", "Descubrir"],
@@ -1155,7 +1275,11 @@ export default function App() {
                 ).map(([k, ic, l]) => (
                   <button
                     key={k}
-                    onClick={() => setTab(k)}
+                    aria-current={tab === k ? "page" : undefined}
+                    onClick={() => {
+                      tap();
+                      setTab(k);
+                    }}
                     className={`relative flex min-h-12 w-16 flex-col items-center gap-0.5 text-[11px] font-medium transition ${tab === k ? "text-coral" : "text-slate-500 dark:text-slate-400"}`}
                   >
                     <span
@@ -1234,41 +1358,122 @@ type Preferences = Ctx & {
 };
 
 /* ---------- Auth ---------- */
+type InstallPrompt = Event & { prompt: () => Promise<void> };
 function Splash({ go }: { go: () => void }) {
+  const [help, setHelp] = useState(false);
+  const [install, setInstall] = useState<InstallPrompt | null>(null);
+  useBack(help, 2, () => setHelp(false));
+  useEffect(() => {
+    const capture = (e: Event) => {
+      e.preventDefault();
+      setInstall(e as InstallPrompt);
+    };
+    window.addEventListener("beforeinstallprompt", capture);
+    return () => window.removeEventListener("beforeinstallprompt", capture);
+  }, []);
+  const standalone =
+    native || window.matchMedia("(display-mode: standalone)").matches;
   return (
-    <div className="flex h-full flex-col overflow-y-auto bg-gradient-to-b from-[#F6F8FC] to-white px-6 pb-10 dark:from-slate-950 dark:to-slate-900">
-      <div className="fade-up mt-[clamp(18px,7vh,64px)] flex flex-col items-center text-center">
-        <Logo size={88} />
-        <h1 className="mt-5 text-3xl font-bold text-navy dark:text-white">
+    <div className="welcome">
+      <header className="landing-brand">
+        <div>
+          <Logo size={44} />
           PoliLink
-        </h1>
-        <p className="mt-2 text-base font-medium text-slate-600 dark:text-slate-300">
-          Conoce gente. Estudia mejor.
+        </div>
+        {!standalone && (
+          <button
+            className="install"
+            onClick={() => {
+              if (install) {
+                void install.prompt();
+                setInstall(null);
+              } else setHelp(true);
+            }}
+          >
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4" />
+            </svg>
+            Instalar app
+          </button>
+        )}
+      </header>
+      <div className="landing-art">
+        <Campus />
+      </div>
+      <section className="intro">
+        <h1>
+          Tu comunidad
           <br />
-          Haz comunidad.
+          en la Poli<span>.</span>
+        </h1>
+        <p>
+          Conoce estudiantes, encuentra grupos de estudio y organiza planes en
+          el campus.
         </p>
-      </div>
-      <div className="my-auto self-center w-full max-h-[25vh] max-w-[50vh]">
-        <CampusArt />
-      </div>
-      <p className="mb-4 text-center text-xs text-slate-500 dark:text-slate-400">
-        Exclusivo para estudiantes de la Escuela Politécnica Nacional
-      </p>
-      <Btn onClick={go} c="w-full">
-        <I n="mail" s={20} />{" "}
-        {demo
-          ? "Ingresar a la demo"
-          : configured
-            ? "Ingresar con correo institucional"
-            : "Probar demostración"}
-      </Btn>
-      {!demo && configured && (
-        <a
-          href="/?demo=1"
-          className="pt-4 text-center text-sm text-navy underline dark:text-white"
-        >
-          Explorar demo
-        </a>
+        <div className="entry-actions">
+          {(configured || demo) && (
+            <Btn onClick={go}>
+              <I n="mail" s={20} />
+              {demo
+                ? "Ingresar a la demo"
+                : "Ingresar con correo institucional"}
+            </Btn>
+          )}
+          <a
+            className="try"
+            href={preview}
+            onClick={(e) => {
+              if (demo) {
+                e.preventDefault();
+                location.assign(preview);
+              }
+            }}
+          >
+            <I n="compass" s={20} />
+            Explorar demo
+          </a>
+          {!configured && !demo && (
+            <a href={home + "?demo=1"} className="guided">
+              Probar registro paso a paso
+            </a>
+          )}
+        </div>
+        <small>
+          <I n="shield" s={17} /> Escuela Politécnica Nacional
+        </small>
+      </section>
+      {help && (
+        <Sheet onClose={() => setHelp(false)}>
+          <h2 className="text-xl font-semibold mb-4 text-navy dark:text-white">
+            Instalar PoliLink
+          </h2>
+          <div className="space-y-4 text-sm text-slate-600 dark:text-slate-200">
+            <p>
+              En Chrome para Android, abre el menú ⋮ y elige{" "}
+              <b>Añadir a pantalla de inicio</b>. Luego pulsa <b>Instalar</b>.
+            </p>
+            <p>
+              En iPhone, abre esta página en Safari y selecciona{" "}
+              <b>Compartir → Añadir a pantalla de inicio</b>.
+            </p>
+            <p>
+              En el ordenador, busca el icono de instalación en la barra de
+              direcciones de Chrome o Edge.
+            </p>
+            <Btn c="w-full" onClick={() => setHelp(false)}>
+              Entendido
+            </Btn>
+          </div>
+        </Sheet>
       )}
     </div>
   );
@@ -1418,6 +1623,7 @@ function Verified({ go }: { go: () => void }) {
 /* ---------- Onboarding ---------- */
 function Onboarding({ me, setMe, privacy, setPrivacy, done }: Setup) {
   const [step, setStep] = useState(0);
+  useBack(step > 0, 4, () => setStep(step - 1));
   const [q, setQ] = useState("");
   const tog = (k: "subjects" | "interests" | "slots" | "looking", v: string) =>
     setMe((m) => ({
@@ -1727,6 +1933,12 @@ function Discover({
       ),
     [mode, filters, blocked, people],
   );
+  useBack(!!(sheet || match || view || report), 3, () => {
+    if (report) setReport(null);
+    else if (view) setView(null);
+    else if (match) setMatch(null);
+    else setSheet(false);
+  });
   const deck = filtered.filter((p) => !passed.includes(p.id));
   const top = deck[0];
   const nFilters = Object.values(filters).flat().length;
@@ -1753,6 +1965,7 @@ function Discover({
     return () => window.removeEventListener("keydown", handle);
   });
   const act = (p: Person, connect: boolean) => {
+    tap();
     setDx(connect ? 500 : -500);
     vote(p, connect, () => setMatch(p)).finally(() => {
       setDx(0);
@@ -1765,10 +1978,13 @@ function Discover({
   };
 
   return (
-    <div className="flex h-full flex-col">
+    <div className="discover flex h-full flex-col">
       <div className="flex items-center justify-between px-5 pt-2">
         <div>
-          <p className="text-xs text-slate-500 dark:text-slate-400">Hola 👋</p>
+          <p className="text-xs text-slate-500 dark:text-slate-400">
+            Hola, {me.name.split(" ")[0]} 👋{" "}
+            {demo && <span className="demo-tag">Demo</span>}
+          </p>
           <h1 className="text-xl font-bold text-navy dark:text-white">
             Descubrir
           </h1>
@@ -1870,7 +2086,7 @@ function Discover({
                 else if (d < -110) act(top, false);
                 else setDx(0);
               }}
-              className="fade-up absolute inset-x-5 top-4 bottom-24 touch-pan-y select-none overflow-y-auto no-sb rounded-3xl bg-white shadow-xl dark:bg-slate-900"
+              className="student-card absolute inset-x-5 top-4 bottom-24 touch-pan-y select-none overflow-y-auto no-sb rounded-3xl bg-white shadow-xl dark:bg-slate-900"
               style={{
                 transform: `translateX(${dx}px) rotate(${dx / 20}deg)`,
                 transition:
@@ -1878,7 +2094,7 @@ function Discover({
               }}
             >
               <div
-                className="relative h-[46%] min-h-[138px]"
+                className="portrait-area relative h-[46%] min-h-[138px]"
                 style={{
                   background: `linear-gradient(160deg, ${top.color}, #0B2A5B)`,
                 }}
@@ -1892,6 +2108,15 @@ function Discover({
                     ring
                   />
                 </div>
+                {demo && (
+                  <div className="shared-count">
+                    {top.interests.filter((i) => me.interests.includes(i))
+                      .length +
+                      top.subjects.filter((i) => me.subjects.includes(i))
+                        .length}{" "}
+                    en común
+                  </div>
+                )}
                 {dx > 40 && (
                   <span className="absolute top-5 left-5 rounded-xl border-2 border-white px-3 py-1 font-bold text-white">
                     CONECTAR
@@ -1910,7 +2135,7 @@ function Discover({
                   <I n="more" />
                 </button>
               </div>
-              <div className="space-y-3 p-4">
+              <div className="student-info space-y-3 p-4">
                 <div>
                   <h2 className="text-xl font-bold text-navy dark:text-white">
                     {top.name}
@@ -1921,6 +2146,9 @@ function Discover({
                       : "Estudiante EPN"}
                   </p>
                 </div>
+                <p className="bio text-slate-600 dark:text-slate-300">
+                  {top.bio}
+                </p>
                 <div className="flex flex-wrap gap-1.5">
                   {top.interests.map((i) => (
                     <span
@@ -1960,13 +2188,14 @@ function Discover({
                 </div>
               </div>
             </div>
-            <div className="absolute inset-x-0 bottom-5 flex items-center justify-center gap-5">
+            <div className="swipe-actions absolute inset-x-0 bottom-5 flex items-center justify-center gap-5">
               <button
                 onClick={() => act(top, false)}
                 aria-label="Pasar"
                 className="grid size-16 place-items-center rounded-full bg-white text-slate-500 shadow-lg transition active:scale-90 dark:bg-slate-800"
               >
                 <I n="x" s={28} />
+                <span className="desktop-label">Pasar</span>
               </button>
               <button
                 onClick={() => setView(top)}
@@ -1981,6 +2210,7 @@ function Discover({
                 className="grid size-16 place-items-center rounded-full bg-coral text-white shadow-lg shadow-coral/40 transition active:scale-90"
               >
                 <I n="hand" s={28} />
+                <span className="desktop-label">Conectar</span>
               </button>
             </div>
           </>
@@ -2039,7 +2269,7 @@ function Discover({
                 setSheet(false);
               }}
             >
-              Ver {filtered.length} perfiles
+              Ver {deck.length} perfiles
             </Btn>
           </div>
         </Sheet>
@@ -2330,10 +2560,18 @@ function GroupCard({ g, onClick }: { g: Group; onClick: () => void }) {
         <span className="rounded-full bg-navy/8 px-2.5 py-1 text-xs font-semibold text-navy dark:bg-white/10 dark:text-sun">
           {g.cat}
         </span>
-        {g.joined && (
-          <span className="flex items-center gap-1 text-xs font-semibold text-emerald-600">
-            <I n="check" s={14} /> Unido
+        {g.owned && !!g.requests?.length ? (
+          <span className="text-xs font-semibold text-coral">
+            {g.requests.length} solicitudes
           </span>
+        ) : g.pending ? (
+          <span className="text-xs text-slate-500">Pendiente</span>
+        ) : (
+          g.joined && (
+            <span className="flex items-center gap-1 text-xs font-semibold text-emerald-600">
+              <I n="check" s={14} /> Unido
+            </span>
+          )
         )}
       </div>
       <h3 className="font-semibold leading-snug text-navy dark:text-white">
@@ -2384,15 +2622,27 @@ function Groups({
   const [cat, setCat] = useState("Todos");
   const [open, setOpen] = useState<string | null>(null);
   const [create, setCreate] = useState(false);
+  useBack(create || !!open, 2, () => {
+    setCreate(false);
+    setOpen(null);
+  });
   const list = (groups as Group[]).filter(
     (g) =>
       (cat === "Todos" || g.cat === cat) &&
-      g.title.toLowerCase().includes(q.toLowerCase()),
+      [g.title, g.desc, g.place, ...g.members]
+        .join(" ")
+        .toLowerCase()
+        .includes(q.toLowerCase()),
   );
   const g = (groups as Group[]).find((x) => x.id === open);
   return (
     <div className="flex h-full flex-col">
-      <Top title="Grupos y actividades" />
+      <Top
+        title="Grupos y actividades"
+        right={
+          <span className="text-xs text-slate-500">{list.length} grupos</span>
+        }
+      />
       <div className="px-5">
         <div className="flex h-12 items-center gap-2 rounded-2xl bg-white px-4 text-slate-400 shadow-sm dark:bg-slate-900">
           <I n="search" s={18} />
@@ -2409,7 +2659,7 @@ function Groups({
           <Chip key={c} label={c} on={cat === c} onClick={() => setCat(c)} />
         ))}
       </div>
-      <div className="flex-1 space-y-3 overflow-y-auto no-sb px-5 pb-24">
+      <div className="club-grid flex-1 overflow-y-auto no-sb px-5 pb-24">
         {offline ? (
           <Empty
             icon="wifi"
@@ -2955,7 +3205,10 @@ function Chats({ convs, setConvs, blocked, block, send }: Ctx) {
     sessionStorage.removeItem("openChat");
   }, []);
   const [q, setQ] = useState("");
-  const c = (convs as Conv[]).find((x) => x.id === openId);
+  const c = convs.find(
+    (x) => x.id === openId && !blocked.some((b) => x.id === "p" + b.target),
+  );
+  useBack(!!c, 2, () => setOpenId(null));
   const last = c?.msgs.at(-1)?.id;
   useEffect(() => {
     if (c && (c.unread || (!c.read && !c.group && !c.msgs.length))) {
@@ -3063,6 +3316,7 @@ function Conversation({
   const [text, setText] = useState("");
   const [tips, setTips] = useState(!c.group);
   const [report, setReport] = useState(false);
+  useBack(report, 3, () => setReport(false));
   const end = useRef<HTMLDivElement>(null);
   useEffect(() => {
     end.current?.scrollIntoView({ behavior: "smooth" });
@@ -3225,6 +3479,11 @@ function Profile({
   const [draft, setDraft] = useState<Profile>(me);
   const [wizard, setWizard] = useState(false);
   const [settings, setSettings] = useState<Privacy>(privacy);
+  useBack(wizard || edit || showBlocked, 2, () => {
+    setWizard(false);
+    setEdit(false);
+    setShowBlocked(false);
+  });
   if (wizard)
     return (
       <div className="flex h-full flex-col">

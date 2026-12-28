@@ -109,3 +109,505 @@ span {
     background: linear-gradient(135deg, #e4eafa, #f6f8fc 55%, #fff0df);
   }
 }
+body {
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+}
+button,
+a {
+  touch-action: manipulation;
+}
+button {
+  transition:
+    transform 0.15s,
+    background-color 0.2s;
+}
+button:active:not(:disabled),
+.try:active {
+  transform: scale(0.97);
+}
+.view-splash .shell,
+.view-app .shell {
+  max-width: none;
+  height: 100dvh;
+  border-radius: 0;
+  border: 0;
+  box-shadow: none;
+}
+.welcome {
+  height: 100%;
+  overflow: auto;
+  color: #0b2a5b;
+  background: #f8faff;
+  display: grid;
+  grid-template-columns: 48% 52%;
+  position: relative;
+  isolation: isolate;
+}
+.landing-brand {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: absolute;
+  z-index: 1;
+  inset: clamp(24px, 5vh, 60px) 5vw auto 7vw;
+}
+.landing-brand > div,
+.nav-logo {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  font-weight: 700;
+  font-size: 28px;
+  letter-spacing: -1.2px;
+}
+.landing-brand .shadow-lg,
+.nav-logo .shadow-lg {
+  box-shadow: none;
+}
+.install {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  background: #ffffffdf;
+  border: 1px solid #fff;
+  padding: 11px 17px;
+  border-radius: 50px;
+  font-weight: 600;
+  color: #0b2a5b;
+  box-shadow: 0 3px 12px #0b2a5b0c;
+}
+.landing-art {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: stretch;
+  position: relative;
+  overflow: hidden;
+  background: #92d5ff;
+  border-radius: 5vw 0 0 5vw;
+}
+.campus {
+  position: absolute;
+  height: 100%;
+  width: 100%;
+  inset: auto 0 0;
+}
+.intro {
+  align-self: center;
+  margin: 115px 4vw 50px 7vw;
+  grid-column: 1;
+  grid-row: 1;
+  z-index: 1;
+}
+.intro h1 {
+  font-size: clamp(44px, 4.95vw, 92px);
+  letter-spacing: -0.06em;
+  font-weight: 700;
+  line-height: 1.1;
+}
+.intro h1 span {
+  color: #e4572e;
+}
+.intro p {
+  font-size: clamp(16px, 1.36vw, 22px);
+  color: #516078;
+  max-width: 25em;
+  line-height: 1.65;
+  margin: 24px 0 34px;
+}
+.entry-actions {
+  display: grid;
+  max-width: 390px;
+  gap: 13px;
+}
+.entry-actions > a,
+.entry-actions > button {
+  transition:
+    transform 0.16s,
+    box-shadow 0.16s;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  font-size: 16px;
+  font-weight: 600;
+  min-height: 58px;
+  border-radius: 18px;
+}
+.entry-actions .try {
+  border: 1.5px solid #cdd9e7;
+  background: white;
+}
+.entry-actions .try:first-child {
+  background: #0b2a5b;
+  color: white;
+  border: none;
+}
+.entry-actions .guided {
+  font-size: 14px;
+  min-height: 42px;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.entry-actions > a:hover,
+.entry-actions > button:hover {
+  box-shadow: 0 6px 24px #0b2a5b19;
+  transform: translateY(-1px);
+}
+.intro small {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #61718a;
+  font-size: 13px;
+  margin-top: 30px;
+}
+.dark .welcome,
+.dark .intro {
+  background: #0f172a;
+  color: white;
+}
+.dark .intro p,
+.dark .intro small {
+  color: #c2cede;
+}
+.dark .intro .try {
+  background: #193862;
+  border-color: #395582;
+}
+.app-body {
+  animation: fadeUp 0.24s ease-out;
+}
+.nav-logo,
+.desktop-label {
+  display: none;
+}
+.demo-tag {
+  margin-left: 7px;
+  border-radius: 7px;
+  background: #ffdf99;
+  padding: 1px 6px;
+  color: #704109;
+  font-size: 11px;
+}
+.student-card {
+  box-shadow: 0 5px 24px #102f5315;
+}
+.shared-count {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  border-radius: 30px;
+  background: #0b2a5bbc;
+  padding: 6px 12px;
+  font-weight: 500;
+  font-size: 12px;
+  color: white;
+}
+.portrait-area {
+  overflow: hidden;
+}
+.portrait-area:before,
+.portrait-area:after {
+  content: "";
+  position: absolute;
+  border: 1px solid #ffffff45;
+  transform: rotate(-20deg);
+  width: 130%;
+  height: 68%;
+  border-radius: 50%;
+  left: -15%;
+  top: 20%;
+  pointer-events: none;
+}
+.portrait-area:after {
+  transform: rotate(23deg);
+  z-index: 0;
+}
+.portrait-area > div,
+.portrait-area > button {
+  z-index: 1;
+}
+.portrait-area img {
+  box-shadow: 0 6px 22px #19214740;
+}
+.bio {
+  font-size: 14px;
+  line-height: 1.6;
+}
+.club-grid {
+  display: grid;
+  gap: 14px;
+  align-content: start;
+  grid-auto-rows: max-content;
+}
+.club-grid > button {
+  border: 1px solid #809abc25;
+}
+.club-grid > button:hover {
+  border-color: #9fb9df;
+}
+.dark .nav-logo {
+  color: white;
+}
+@media (max-width: 819px) {
+  .welcome {
+    display: flex;
+    flex-direction: column;
+    background: #92d5ff;
+  }
+  .landing-brand {
+    top: 18px;
+    inset-inline: 20px;
+  }
+  .landing-brand > div {
+    font-size: 23px;
+    gap: 8px;
+    color: #0b2a5b;
+  }
+  .landing-brand > div > div {
+    width: 36px !important;
+    height: 36px !important;
+  }
+  .install {
+    font-size: 12px;
+    padding: 8px 12px;
+  }
+  .landing-art {
+    min-height: 300px;
+    flex: 1 0 auto;
+    border-radius: 0;
+  }
+  .campus {
+    max-height: 124vw;
+    top: auto;
+  }
+  .intro {
+    background: #f8faff;
+    margin: -32px 0 0;
+    z-index: 1;
+    border-radius: 32px 32px 0 0;
+    width: 100%;
+    padding: clamp(22px, 3.7vh, 38px) 26px
+      calc(env(safe-area-inset-bottom) + 22px);
+    text-align: center;
+  }
+  .intro h1 {
+    font-size: clamp(32px, 8vw, 48px);
+    letter-spacing: -0.045em;
+  }
+  .intro p {
+    margin: 12px auto 22px;
+    max-width: 360px;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  .entry-actions {
+    margin: auto;
+    gap: 11px;
+  }
+  .entry-actions > a,
+  .entry-actions > button {
+    min-height: 52px;
+    font-size: 14px;
+    border-radius: 15px;
+  }
+  .intro small {
+    justify-content: center;
+    margin-top: 19px;
+    font-size: 12px;
+  }
+  .landing-art .campus {
+    height: max(100%, 97vw);
+  }
+}
+@media (min-width: 600px) and (max-width: 819px) {
+  .landing-art .campus {
+    height: 100%;
+    width: 100%;
+    max-height: none;
+  }
+  .club-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (min-width: 820px) {
+  .view-app .shell {
+    background: #f1f5fb;
+  }
+  .view-app.dark .shell {
+    background: #0b1221;
+  }
+  .app-frame {
+    display: grid;
+    grid-template-columns: 212px 1fr;
+    grid-template-rows: 1fr;
+  }
+  .app-frame > nav {
+    grid-area: 1/1;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    height: 100%;
+    padding: 36px 14px;
+    gap: 10px;
+    border-right: 1px solid #9caec12b;
+    border-top: 0;
+  }
+  .nav-logo {
+    display: flex;
+    margin: 0 12px 36px;
+    font-size: 23px;
+  }
+  .app-frame > nav button {
+    flex-direction: row;
+    width: auto;
+    height: 55px;
+    font-size: 15px;
+    gap: 12px;
+    align-items: center;
+    padding-left: 8px;
+    border-radius: 18px;
+  }
+  .app-frame > nav button[aria-current] {
+    background: #ec69431c;
+  }
+  .app-frame > nav button:hover {
+    background: #9cb8cc26;
+  }
+  .app-frame > nav button[aria-current] > span:first-child {
+    background: none;
+  }
+  .app-frame > nav button > span.size-2\.5 {
+    top: 22px;
+  }
+  .app-body {
+    grid-area: 1/2;
+    max-width: 1000px;
+    max-height: 100%;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    justify-self: center;
+    padding: 24px;
+  }
+  .app-frame > div:first-child:not(.app-body) {
+    position: absolute;
+    top: 0;
+    right: 0;
+    z-index: 10;
+  }
+  .app-body > div > div.h-14 h1,
+  .discover h1 {
+    font-size: 26px;
+  }
+  .discover > div:nth-child(2) {
+    width: 315px;
+    margin-top: 20px;
+  }
+  .club-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .student-card {
+    display: grid;
+    grid-template-columns: 44% 56%;
+    max-height: 550px;
+    min-height: 0;
+    top: 22px;
+    bottom: 112px;
+  }
+  .student-card .portrait-area {
+    height: 100%;
+    min-height: 260px;
+  }
+  .portrait-area img {
+    width: min(18vw, 220px) !important;
+    height: min(18vw, 220px) !important;
+  }
+  .student-info {
+    padding: clamp(18px, 3vw, 45px);
+    display: flex;
+    flex-direction: column;
+    justify-content: safe center;
+    gap: 6px;
+  }
+  .student-info h2 {
+    font-size: clamp(21px, 2.2vw, 32px);
+    line-height: 1.25;
+    margin-bottom: 6px;
+  }
+  .student-info .bio {
+    font-size: 15px;
+  }
+  .student-info > div.flex-wrap span {
+    font-size: 14px;
+    padding: 7px 12px;
+  }
+  .swipe-actions {
+    top: min(580px, calc(100% - 89px));
+    bottom: auto;
+    height: 68px;
+  }
+  .swipe-actions button:not(:nth-child(2)) {
+    width: 155px;
+    border-radius: 32px;
+    gap: 10px;
+    height: 56px;
+  }
+  .desktop-label {
+    display: block;
+    font-weight: 600;
+  }
+  .sheet-up {
+    max-width: 540px;
+    margin: auto;
+    border-radius: 26px;
+  }
+  .app-body:has(.discover)
+    > div
+    > div:nth-child(3)
+    > div:first-child:not(.student-card) {
+    max-height: 540px;
+  }
+}
+@media (max-height: 670px) {
+  .student-card .portrait-area {
+    height: 140px;
+  }
+  .portrait-area img {
+    width: 92px !important;
+    height: 92px !important;
+  }
+  .landing-art {
+    min-height: 230px;
+  }
+  .landing-art .campus {
+    height: 100%;
+  }
+}
+.nav-logo {
+  color: #0b2a5b;
+}
+@media (min-width: 820px) {
+  .swipe-actions button:not(:nth-child(2)) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .swipe-actions button svg {
+    width: 23px;
+    height: 23px;
+  }
+  .app-frame > nav button[aria-current]:hover {
+    background: #ec69431c;
+  }
+  .app-body > .flex > div.h-14 {
+    margin-bottom: 12px;
+  }
+}
+@media (min-width: 820px) and (max-height: 670px) {
+  .student-card .portrait-area {
+    height: 100%;
+  }
+}
