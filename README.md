@@ -1,58 +1,87 @@
-# PoliLink
+<p align="center">
+  <img src="./public/icon-192.png" width="80" alt="PoliLink">
+</p>
 
-Aplicación instalable para la Escuela Politécnica Nacional. La PWA y la app Android comparten React, TypeScript, Vite y Tailwind. En Android, Capacitor empaqueta la interfaz en una WebView local con navegación atrás y respuesta háptica. El modo institucional usa Supabase.
+<h1 align="center">PoliLink</h1>
 
-[Abrir PoliLink](https://a-perfectstranger.github.io/PoliLink/) · [Entrar directamente en la demo](https://a-perfectstranger.github.io/PoliLink/?demo=1&quick=1) · [Compilaciones Android](https://github.com/A-PerfectStranger/PoliLink/actions/workflows/polilink.yml)
+<p align="center">
+  Encuentra compañeros de la Escuela Politécnica Nacional, organiza grupos de estudio y descubre planes en el campus.
+</p>
 
-## Recorrido de demostración
+<p align="center">
+  <a href="https://a-perfectstranger.github.io/PoliLink/?demo=1&amp;quick=1"><strong>Explorar la demo</strong></a> ·
+  <a href="https://a-perfectstranger.github.io/PoliLink/">Instalar la PWA</a> ·
+  <a href="https://github.com/A-PerfectStranger/PoliLink/releases/latest">Última versión</a>
+</p>
 
-La demo genera localmente 180 perfiles, 24 grupos y 17 conversaciones de partida. La información es sintética. No crea cuentas ni inserta registros en la comunidad EPN. Las respuestas y aprobaciones automáticas están limitadas a este modo.
+<p align="center">
+  <a href="https://github.com/A-PerfectStranger/PoliLink/actions/workflows/polilink.yml"><img src="https://github.com/A-PerfectStranger/PoliLink/actions/workflows/polilink.yml/badge.svg?branch=main" alt="Estado de GitHub Actions"></a>
+  <a href="https://github.com/A-PerfectStranger/PoliLink/releases"><img src="https://img.shields.io/github/v/release/A-PerfectStranger/PoliLink?color=0B2A5B&amp;label=versi%C3%B3n" alt="Versión publicada"></a>
+  <img src="https://img.shields.io/badge/Android-6.0%2B-167658" alt="Android 6.0 o superior">
+  <img src="https://img.shields.io/badge/PWA-instalable-0B2A5B" alt="PWA instalable">
+</p>
 
-1. En **Descubrir**, conecta con Daniela y envíale un saludo. Cambia a Estudio y filtra por materia o carrera.
-2. En **Grupos**, busca **Club de integrales**. Puedes aceptar o rechazar tres solicitudes como organizador.
-3. Solicita entrar a **Ruta al Pichincha**. Tras unos segundos, se habilitan la agenda y el chat grupal.
-4. Abre **Agenda** para ver los planes. En **Perfil** puedes restablecer la demo. La primera carga de la PWA requiere conexión para almacenar la interfaz. La demo sigue funcionando sin red.
+## Prueba PoliLink en dos minutos
 
-Los avatares usan [Avataaars de Pablo Stanley](https://avataaars.com/) mediante [DiceBear](https://www.dicebear.com/).
+La [demo sin registro](https://a-perfectstranger.github.io/PoliLink/?demo=1&quick=1) comienza con **180 perfiles ficticios, 24 grupos y 17 conversaciones**. Las respuestas y aprobaciones se simulan en tu dispositivo. Puedes explorarla sin correo institucional y sin escribir datos en Supabase.
 
-## Distribución
+| Pantalla | Qué probar |
+| --- | --- |
+| **Descubrir** | Conecta con Daniela Guamán para ver una coincidencia mutua. Cambia a **Estudio** y filtra por carrera, materia o disponibilidad. |
+| **Chats** | Envía un saludo a Daniela y espera su respuesta. También puedes buscar conversaciones por nombre. |
+| **Grupos** | Busca **Club de integrales** para gestionar tres solicitudes. Luego pide unirte a **Ruta al Pichincha**. |
+| **Agenda** | Tras la aprobación, comprueba cuándo y dónde se reúne el grupo. La agenda cubre siete días en hora de Quito. |
+| **Perfil** | Edita tus intereses, prueba el modo oscuro y ajusta la visibilidad de tu horario. Para reiniciar, selecciona **Salir y borrar demo**. |
 
-Cada push a `main` ejecuta [GitHub Actions](.github/workflows/polilink.yml). La web pasa por las pruebas de base de datos y navegador antes del despliegue bajo `/PoliLink/`. Pages necesita **Settings → Pages → Source → GitHub Actions**. El APK de prueba se descarga desde **Actions → PoliLink → ejecución → Artifacts → PoliLink-debug**. Una compilación de depuración puede tener una firma diferente en cada ejecución. Para actualizaciones públicas se requiere firma de lanzamiento estable.
+Para probar también el registro, abre el [recorrido paso a paso](https://a-perfectstranger.github.io/PoliLink/?demo=1), elige **Usar correo de ejemplo** y escribe `482915`. Este código solo funciona en la demo. Si ya tienes una sesión de prueba, restablécela primero desde **Perfil**.
 
-Sin las variables públicas de Supabase, los artefactos ofrecen únicamente la demo. Para habilitar el acceso real en compilaciones futuras, define ambas variables descritas abajo en **Settings → Secrets and variables → Actions → Variables**. En Pages autoriza la redirección con la ruta completa, incluida `/PoliLink/`. Para Android usa la plantilla con código de un solo uso y escríbelo dentro de la app, ya que los enlaces de correo pueden abrirse en el navegador externo.
+## Instalación
 
-Para compilar localmente Android usa JDK 21, SDK 35, Build Tools 34 y la variable `ANDROID_HOME`. Ejecuta `npm ci` y `npm run android:build` en macOS o Linux. El resultado está en `android/app/build/outputs/apk/debug/app-debug.apk`. También puedes ejecutar `npm run android:sync` y abrir el proyecto con `npx cap open android`.
+**Web y PWA.** Abre [PoliLink](https://a-perfectstranger.github.io/PoliLink/) y pulsa **Instalar app**. En iPhone, usa **Compartir → Añadir a pantalla de inicio** desde Safari. Tras la primera carga con conexión, la demo funciona sin red.
 
-## Ejecutar
+**Android.** La aplicación se ha probado en un dispositivo Android. Consulta [Releases](https://github.com/A-PerfectStranger/PoliLink/releases) para ver las descargas de cada versión. También puedes iniciar sesión en GitHub, abrir una [ejecución correcta de Actions](https://github.com/A-PerfectStranger/PoliLink/actions/workflows/polilink.yml) y descargar **Artifacts → PoliLink-debug**. Descomprime el ZIP e instala `app-debug.apk`.
 
-Con Node.js 22.12 o superior y npm, instala las dependencias y arranca el servidor.
+Las compilaciones de prueba usan firmas de depuración que pueden variar entre ejecuciones. Si Android exige desinstalar una compilación anterior, ten en cuenta que se borrarán los datos locales de esa instalación.
+
+## Desarrollo local
+
+La web y Android comparten una interfaz en **React, TypeScript, Vite y Tailwind CSS**. Capacitor la ejecuta en una WebView local e integra el botón Atrás y la respuesta háptica. El modo institucional usa Supabase Auth y PostgreSQL con seguridad por fila (RLS).
+
+Con Node.js 22.12 o superior y npm, ejecuta lo siguiente.
 
 ```sh
+git clone https://github.com/A-PerfectStranger/PoliLink.git
+cd PoliLink
 npm ci
 npm run dev -- --port 3000
 ```
 
-Abre [la demo](http://localhost:3000/?demo=1), pulsa **Ingresar a la demo**, elige **Usar correo de ejemplo** y usa el código **482915**. Completa el perfil. Conecta con Daniela para probar la coincidencia mutua y abre el chat. La demo usa datos ficticios y almacenamiento local. **Perfil → Salir y borrar demo** restablece el recorrido. No introduzcas información personal en esta modalidad.
+Abre [la demo local](http://localhost:3000/?demo=1&quick=1). No necesitas credenciales para probarla.
 
-## Conectar Supabase
+<details>
+<summary><strong>Configurar el modo institucional con Supabase</strong></summary>
 
-1. Copia `.env.example` en `.env.local` y define `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY` desde la configuración del proyecto. Reinicia Vite. Solo estas dos variables públicas son necesarias. Nunca incluyas la contraseña de PostgreSQL ni claves de servidor en variables VITE.
-2. Para una base nueva, aplica la [migración](supabase/migrations/20261228124708_polilink.sql) desde el editor SQL de Supabase o mediante `supabase db push` con el proyecto enlazado. El proyecto original ya recibió esta migración.
-3. En **Authentication → URL Configuration** registra el origen con la barra final, por ejemplo `http://localhost:3000/`, en las redirecciones permitidas. Configura **Site URL** para el despliegue definitivo.
-4. En **Authentication → Providers → Email**, habilita el correo y la confirmación. La aplicación usa `signInWithOtp`. Los enlaces de acceso predeterminados funcionan con la redirección anterior. Para usar el código del diseño incluye `{{ .Token }}` en las plantillas de acceso y confirmación. La pantalla admite de 6 a 10 dígitos. Configura SMTP para entregar mensajes a estudiantes ajenos al equipo del proyecto y revisa los límites de envío.
-5. Entra por la [ruta principal](http://localhost:3000/). Verifica el flujo de correo con una cuenta institucional autorizada. La interfaz valida el dominio y RLS vuelve a comprobar el correo confirmado en `auth.users`. El proveedor Auth podría crear cuentas externas si se invoca directamente, pero esas cuentas carecen de acceso a los datos de la aplicación.
+1. Copia [`.env.example`](.env.example) a `.env.local`. Define `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY` y reinicia Vite. Las variables `VITE_*` llegan al navegador. Nunca incluyas contraseñas ni claves de servidor.
+2. Para una base nueva, aplica la [migración inicial](supabase/migrations/20261228124708_polilink.sql) desde el editor SQL o mediante `supabase db push` con el proyecto enlazado.
+3. En **Authentication → URL Configuration**, configura **Site URL** y permite las redirecciones a `http://localhost:3000/` y a la URL de tu despliegue, incluida la ruta `/PoliLink/` si usas GitHub Pages.
+4. Habilita el acceso por correo y su confirmación. Para Android, incluye `{{ .Token }}` en las plantillas de acceso y confirmación. Así se puede escribir el código dentro de la aplicación aunque el enlace se abra en otro navegador. Configura SMTP para enviar mensajes a estudiantes ajenos al equipo del proyecto.
+5. Abre la [ruta principal](http://localhost:3000/) con una cuenta autorizada. La aplicación usa `signInWithOtp` y RLS comprueba el correo confirmado `@epn.edu.ec` en `auth.users`. Crear una cuenta externa directamente en Auth no concede acceso a los datos.
 
-## Alcance
+Los votos de conexión son privados. Solo las coincidencias mutuas habilitan un chat directo. Los reportes se reservan para revisión administrativa. Los perfiles reales empiezan sin datos de muestra.
 
-- **Descubrir** permite elegir amistad o estudio, filtrar, deslizar o usar las flechas. Las solicitudes individuales son privadas. La coincidencia mutua habilita el chat.
-- **Grupos** permite crear actividades con cupo, solicitar o aprobar ingresos, salir y eliminar grupos propios. El mapa del campus es una ilustración orientativa.
-- **Agenda** cubre los próximos siete días en hora de Quito. Los recordatorios funcionan con la app abierta.
-- **Chats** muestra los últimos 500 mensajes visibles en total. Sincroniza cada cinco segundos en Chats y cada treinta en el resto de la app. El historial no tiene paginación en este MVP.
-- **Perfil** permite editar datos y foto, configurar visibilidad y avisos locales, bloquear y desbloquear. Reportar registra el motivo y bloquea. Los reportes quedan restringidos para revisión administrativa en Supabase. Las conexiones personales se mantienen privadas.
+</details>
 
-La demo no escribe en Supabase. Los perfiles reales empiezan sin datos de muestra. Antes de ampliar el piloto conviene paginar el directorio, trasladar las fotos comprimidas a almacenamiento privado y revisar los avisos de seguridad del proyecto.
+<details>
+<summary><strong>Compilar Android</strong></summary>
 
-## Validar y compilar
+Usa JDK 21, Android SDK 35, Build Tools 34 y configura `ANDROID_HOME`. En macOS o Linux, ejecuta `npm run android:build`. El APK se genera en `android/app/build/outputs/apk/debug/app-debug.apk`.
+
+También puedes ejecutar `npm run android:sync` y abrir el proyecto con `npx cap open android`. Para distribuir actualizaciones de producción se necesita una firma de lanzamiento estable.
+
+</details>
+
+<details>
+<summary><strong>Ejecutar las pruebas y desplegar</strong></summary>
 
 ```sh
 npm test
@@ -61,4 +90,16 @@ npm run e2e
 npm run build
 ```
 
-La prueba de PostgreSQL usa PGlite y roles de prueba en memoria. Playwright compila la aplicación y usa el puerto 4175. Si ya hay un Chromium del sistema, especifica su ruta con `CHROMIUM_PATH`. La prueba del formulario real requiere las dos variables de entorno y no envía correos. Vite genera los archivos estáticos en `dist/`.
+PGlite ejecuta las pruebas de PostgreSQL en memoria. Playwright usa el puerto 4175 y admite un navegador local mediante `CHROMIUM_PATH`. La prueba del formulario institucional requiere las dos variables de entorno y no envía correos.
+
+[GitHub Actions](.github/workflows/polilink.yml) prueba la web, publica `dist/` en GitHub Pages y genera el APK. En **Settings → Pages → Source**, selecciona **GitHub Actions**. Para habilitar Supabase en futuras compilaciones, define ambas variables públicas en **Settings → Secrets and variables → Actions → Variables**. Sin ellas se publica la demo.
+
+</details>
+
+## Alcance del MVP
+
+- Los recordatorios funcionan con la aplicación abierta. El mapa del campus es una ilustración orientativa.
+- En el modo institucional se cargan los últimos 500 mensajes visibles en total. La sincronización ocurre cada cinco segundos en Chats y cada treinta en las demás pantallas.
+- Antes de ampliar el piloto conviene paginar el directorio y los mensajes, trasladar las fotos a almacenamiento privado y revisar los avisos de seguridad de Supabase.
+
+Los avatares de la demo usan [Avataaars de Pablo Stanley](https://avataaars.com/) mediante [DiceBear](https://www.dicebear.com/).
